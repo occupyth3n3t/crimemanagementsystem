@@ -1,0 +1,82 @@
+{% extends "core/base.html" %}
+
+{% block title %}Suspects{% endblock %}
+
+{% block content %}
+<div class="py-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 mb-0">Suspects</h1>
+    <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Back to dashboard</a>
+  </div>
+
+  <form class="row g-2 align-items-center mb-3" method="get">
+    <div class="col-12 col-md-6">
+      <input
+        type="search"
+        name="q"
+        value="{{ q|default:'' }}"
+        class="form-control"
+        placeholder="Search name, address, case, or crime..."
+      >
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-primary" type="submit">Search</button>
+    </div>
+    {% if q %}
+      <div class="col-auto">
+        <a class="btn btn-outline-secondary" href="{% url 'suspect_list' %}">Clear</a>
+      </div>
+    {% endif %}
+  </form>
+
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Gender</th>
+            <th>Address</th>
+            <th>Case</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in suspects %}
+            <tr>
+              <td>
+                {% if s.image %}
+                  <a href="{{ s.image.url }}">View</a>
+                {% else %}
+                  <span class="text-muted">No photo</span>
+                {% endif %}
+              </td>
+              <td>{{ s.full_name }}</td>
+              <td>{{ s.gender }}</td>
+              <td>{{ s.address }}</td>
+              <td><a href="{% url 'case_detail' s.case.pk %}">{{ s.case.case_title }}</a></td>
+              <td>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'case_detail' s.case.pk %}" title="View case" aria-label="View case">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'suspect_update' s.case.pk s.id %}" title="Edit" aria-label="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form class="d-inline" method="post" action="{% url 'suspect_delete' s.case.pk s.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete" aria-label="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-muted">No suspects found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

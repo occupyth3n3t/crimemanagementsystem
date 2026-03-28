@@ -1,0 +1,186 @@
+{% extends "core/base.html" %}
+
+{% block title %}Case{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'case_list' %}">Cases</a></li>
+    <li class="breadcrumb-item active" aria-current="page">
+      {{ case.case_number|default:"" }}{% if case.case_number %} · {% endif %}{{ case.case_title }}
+    </li>
+  </ol>
+</nav>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="d-flex align-items-start justify-content-between">
+      <h1 class="h4 mb-3">{{ case.case_title }}</h1>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'case_update' case.pk %}" title="Edit case" aria-label="Edit case">
+        <i class="bi bi-pencil"></i>
+      </a>
+    </div>
+
+    <hr>
+    <div class="mb-2"><span class="fw-semibold">Case Number:</span> {{ case.case_number|default:"—" }}</div>
+    <div class="mb-2"><span class="fw-semibold">Created By:</span> {{ case.created_by.username|default:"—" }}</div>
+    <div class="mb-2"><span class="fw-semibold">Crime Type:</span> {{ case.crime.crime_name }}</div>
+    <div class="mb-2">
+      <span class="fw-semibold">Status:</span>
+      {% if case.status == "open" %}
+        <span class="badge text-bg-success">{{ case.get_status_display }}</span>
+      {% elif case.status == "investigation" %}
+        <span class="badge text-bg-warning">{{ case.get_status_display }}</span>
+      {% else %}
+        <span class="badge text-bg-secondary">{{ case.get_status_display }}</span>
+      {% endif %}
+    </div>
+    <div class="mb-2"><span class="fw-semibold">Description:</span> {{ case.description|default:"" }}</div>
+    <div><span class="fw-semibold">Reported At:</span> {{ case.date_reported|date:"Y-m-d H:i" }}</div>
+  </div>
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <h2 class="h4 mb-0">Victims</h2>
+  <a class="btn btn-primary btn-sm" href="{% url 'victim_create' case.pk %}">+ Add Victim</a>
+</div>
+<div class="table-responsive mb-4">
+  <table class="table table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Name</th>
+        <th>Gender</th>
+        <th>Address</th>
+        <th style="width: 160px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in case.victims.all %}
+        <tr>
+          <td>{{ v.full_name }}</td>
+          <td>{{ v.gender }}</td>
+          <td>{{ v.address }}</td>
+          <td>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'victim_update' case.pk v.pk %}" title="Edit victim" aria-label="Edit victim">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form class="d-inline" method="post" action="{% url 'victim_delete' case.pk v.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete victim" aria-label="Delete victim">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-muted">No victims yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <h2 class="h4 mb-0">Suspects</h2>
+  <a class="btn btn-primary btn-sm" href="{% url 'suspect_create' case.pk %}">+ Add Suspect</a>
+</div>
+<div class="table-responsive mb-4">
+  <table class="table table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 140px;">Photo</th>
+        <th>Name</th>
+        <th>Gender</th>
+        <th>Address</th>
+        <th style="width: 160px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in case.suspects.all %}
+        <tr>
+          <td>
+            {% if s.image %}
+              <a href="{{ s.image.url }}">View</a>
+            {% else %}
+              <span class="text-muted">No photo</span>
+            {% endif %}
+          </td>
+          <td>{{ s.full_name }}</td>
+          <td>{{ s.gender }}</td>
+          <td>{{ s.address }}</td>
+          <td>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'suspect_update' case.pk s.pk %}" title="Edit suspect" aria-label="Edit suspect">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form class="d-inline" method="post" action="{% url 'suspect_delete' case.pk s.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete suspect" aria-label="Delete suspect">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-muted">No suspects yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <h2 class="h4 mb-0">Evidence</h2>
+  <a class="btn btn-primary btn-sm" href="{% url 'evidence_create' case.pk %}">+ Add Evidence</a>
+</div>
+<div class="table-responsive mb-4">
+  <table class="table table-bordered align-middle">
+    <thead class="table-light">
+      <tr>
+        <th>Name</th>
+        <th style="width: 140px;">Date</th>
+        <th>Files</th>
+        <th style="width: 140px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in case.evidence_items.all %}
+        <tr>
+          <td>{{ e.evidence_name }}</td>
+          <td>{{ e.date_collected|date:"M. j, Y" }}</td>
+          <td>
+            {% for f in e.files.all %}
+              <div class="mb-1">
+                <a href="{{ f.file.url }}">{{ f.file.name|cut:"evidence_files/" }}</a>
+                <span class="text-muted small">  {{ f.uploaded_by.username }}, {{ f.uploaded_at|date:"Y-m-d H:i" }}</span>
+                <form class="d-inline" method="post" action="{% url 'evidence_file_delete' f.id %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger ms-2" type="submit" title="Delete file" aria-label="Delete file">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            {% empty %}
+              <span class="text-muted">No files</span>
+            {% endfor %}
+          </td>
+          <td class="text-center text-nowrap">
+            <a class="btn btn-sm btn-outline-success" href="{% url 'evidence_file_upload' case.pk e.pk %}" title="Upload files" aria-label="Upload files">
+              <i class="bi bi-upload"></i>
+            </a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'evidence_update' case.pk e.pk %}" title="Edit evidence" aria-label="Edit evidence">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form class="d-inline" method="post" action="{% url 'evidence_delete' case.pk e.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete evidence" aria-label="Delete evidence">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-muted">No evidence yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

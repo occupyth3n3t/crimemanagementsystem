@@ -1,0 +1,68 @@
+{% extends "core/base.html" %}
+
+{% block title %}Crimes{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h3 mb-0">Crimes</h1>
+  <a class="btn btn-primary" href="{% url 'crime_create' %}">New crime</a>
+</div>
+
+<form class="row g-2 align-items-center mb-3" method="get">
+  <div class="col-12 col-md-6">
+    <input
+      type="search"
+      name="q"
+      value="{{ q|default:'' }}"
+      class="form-control"
+      placeholder="Search by ID, name, description, or creator..."
+    >
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+  </div>
+  {% if q %}
+    <div class="col-auto">
+      <a class="btn btn-outline-secondary" href="{% url 'crime_list' %}">Clear</a>
+    </div>
+  {% endif %}
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-bordered">
+      <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Created by</th><th>Recorded at</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for crime in crimes %}
+          <tr>
+            <td class="text-nowrap">{{ crime.id }}</td>
+            <td class="fw-semibold">{{ crime.crime_name }}</td>
+            <td class="text-muted">{{ crime.description|truncatechars:120 }}</td>
+            <td class="text-nowrap">{{ crime.created_by.username|default:"—" }}</td>
+            <td class="text-nowrap">{{ crime.recorded_at|date:"Y-m-d H:i" }}</td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'crime_detail' crime.id %}" title="View" aria-label="View">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'crime_update' crime.id %}" title="Edit" aria-label="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              {% if user.is_staff or user.is_superuser or crime.created_by == user %}
+                <a class="btn btn-sm btn-outline-danger" href="{% url 'crime_delete' crime.id %}" title="Delete" aria-label="Delete">
+                  <i class="bi bi-trash"></i>
+                </a>
+              {% else %}
+                <span class="text-muted" title="No permission">
+                  <i class="bi bi-trash"></i>
+                </span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-muted">No crimes yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

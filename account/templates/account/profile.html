@@ -1,0 +1,76 @@
+{% extends "core/base.html" %}
+{% load static %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <img
+            src="{% if profile.image %}{{ profile.image.url }}{% else %}{% static 'main/default-avatar.svg' %}{% endif %}"
+            alt="Profile image"
+            class="rounded-circle"
+            style="width: 64px; height: 64px; object-fit: cover;"
+          >
+          <div>
+            <h1 class="h4 mb-0">
+              {% if user.first_name or user.last_name %}
+                {{ user.first_name }} {{ user.last_name }}
+              {% else %}
+                {{ user.username }}
+              {% endif %}
+            </h1>
+            <div class="text-muted small">{{ user.email }}</div>
+            <div class="text-muted small">
+              @{{ user.username }} ·
+              {% if user.is_staff or user.is_superuser %}Admin{% else %}Officer{% endif %}
+              · Joined {{ user.date_joined|date:"Y-m-d" }}
+              {% if user.last_login %} · Last login {{ user.last_login|date:"Y-m-d H:i" }}{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="{{ u_form.first_name.id_for_label }}">First name</label>
+              {{ u_form.first_name }}
+              {% if u_form.first_name.errors %}<div class="text-danger small">{{ u_form.first_name.errors }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="{{ u_form.last_name.id_for_label }}">Last name</label>
+              {{ u_form.last_name }}
+              {% if u_form.last_name.errors %}<div class="text-danger small">{{ u_form.last_name.errors }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="{{ u_form.username.id_for_label }}">Username</label>
+              {{ u_form.username }}
+              {% if u_form.username.errors %}<div class="text-danger small">{{ u_form.username.errors }}</div>{% endif %}
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="{{ u_form.email.id_for_label }}">Email</label>
+              {{ u_form.email }}
+              {% if u_form.email.errors %}<div class="text-danger small">{{ u_form.email.errors }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="{{ p_form.image.id_for_label }}">Profile image</label>
+              {{ p_form.image }}
+              {% if p_form.image.errors %}<div class="text-danger small">{{ p_form.image.errors }}</div>{% endif %}
+            </div>
+          </div>
+
+          {% if u_form.non_field_errors %}<div class="text-danger small mt-2">{{ u_form.non_field_errors }}</div>{% endif %}
+          {% if p_form.non_field_errors %}<div class="text-danger small mt-2">{{ p_form.non_field_errors }}</div>{% endif %}
+
+          <button type="submit" class="btn btn-primary mt-3">Save changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends "core/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  .stat-card { border: 0; border-radius: 6px; box-shadow: 0 .6rem 1.2rem rgba(0,0,0,.08); }
+  .stat-card .label { font-size: 1.25rem; opacity: .95; }
+  .stat-card .value { font-size: 2.25rem; line-height: 1.1; }
+  .stat-blue { background: #0d6efd; color: #fff; }
+  .stat-green { background: #198754; color: #fff; }
+  .stat-dark { background: #212529; color: #fff; }
+  .quick-card { border-radius: 6px; }
+  .stat-link { text-decoration: none; display: block; }
+  .stat-link:hover .stat-card { box-shadow: 0 .8rem 1.6rem rgba(0,0,0,.12); transform: translateY(-1px); }
+  .stat-card { transition: transform .12s ease, box-shadow .12s ease; }
+</style>
+
+<div class="py-4">
+  <h1 class="display-6 mb-4">Dashboard Overview</h1>
+
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-md-4">
+      <a class="stat-link" href="{% url 'crime_list' %}">
+        <div class="card stat-card stat-blue">
+          <div class="card-body py-4">
+            <div class="label">Crimes</div>
+            <div class="value">{{ crime_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-12 col-md-4">
+      <a class="stat-link" href="{% url 'case_list' %}">
+        <div class="card stat-card stat-green">
+          <div class="card-body py-4">
+            <div class="label">Cases</div>
+            <div class="value">{{ case_count }}</div>
+            <div class="small opacity-75">My cases: {{ my_case_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-12 col-md-4">
+      <a class="stat-link" href="{% url 'suspect_list' %}">
+        <div class="card stat-card stat-blue">
+          <div class="card-body py-4">
+            <div class="label">Suspects</div>
+            <div class="value">{{ suspect_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-12 col-md-4">
+      <a class="stat-link" href="{% url 'victim_list' %}">
+        <div class="card stat-card stat-blue">
+          <div class="card-body py-4">
+            <div class="label">Victims</div>
+            <div class="value">{{ victim_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+    <div class="col-12 col-md-4">
+      <a class="stat-link" href="{% url 'evidence_list' %}">
+        <div class="card stat-card stat-dark">
+          <div class="card-body py-4">
+            <div class="label">Evidence</div>
+            <div class="value">{{ evidence_count }}</div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="card quick-card">
+    <div class="card-body">
+      <h2 class="h5 mb-3">Quick Search</h2>
+      <form class="row g-2 align-items-center" method="get" action="{% url 'dashboard' %}">
+        <div class="col-12 col-md-4">
+          <input class="form-control" type="text" name="q" placeholder="Find a case..." value="{{ q }}">
+        </div>
+        <div class="col-12 col-md-auto">
+          <button class="btn btn-outline-primary" type="submit">Search</button>
+        </div>
+      </form>
+
+      {% if results != None %}
+        <hr>
+        {% if results %}
+          <div class="list-group">
+            {% for c in results %}
+              <a class="list-group-item list-group-item-action" href="{% url 'case_detail' c.pk %}">
+                <div class="d-flex justify-content-between">
+                  <div class="fw-semibold">{{ c.case_title }}</div>
+                  <div class="text-muted">{{ c.date_reported }}</div>
+                </div>
+                <div class="text-muted small">{{ c.crime.crime_name }}</div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-muted">No matching cases.</div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

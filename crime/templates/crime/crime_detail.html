@@ -1,0 +1,66 @@
+{% extends "core/base.html" %}
+
+{% block title %}Crime{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h1 class="h3 mb-0">{{ crime.crime_name }}</h1>
+    {% if crime.description %}<div class="text-muted">{{ crime.description }}</div>{% endif %}
+    <div class="text-muted small">Created by: {{ crime.created_by.username|default:"—" }}</div>
+    <div class="text-muted small">Crime ID: {{ crime.id }} · Recorded at: {{ crime.recorded_at|date:"Y-m-d H:i" }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'crime_update' crime.pk %}" title="Edit crime" aria-label="Edit crime">
+      <i class="bi bi-pencil"></i>
+    </a>
+    {% if user.is_staff or user.is_superuser or crime.created_by == user %}
+      <a class="btn btn-outline-danger" href="{% url 'crime_delete' crime.pk %}" title="Delete crime" aria-label="Delete crime">
+        <i class="bi bi-trash"></i>
+      </a>
+    {% endif %}
+    <a class="btn btn-outline-secondary" href="{% url 'crime_list' %}">Back</a>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="h5 mb-3">Cases</h2>
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Case #</th>
+            <th>Title</th>
+            <th>Created by</th>
+            <th>Status</th>
+            <th>Reported</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for case in cases %}
+            <tr>
+              <td class="text-nowrap">{{ case.case_number|default:"—" }}</td>
+              <td>{{ case.case_title }}</td>
+              <td class="text-nowrap">{{ case.created_by.username|default:"—" }}</td>
+              <td>{{ case.get_status_display }}</td>
+              <td class="text-nowrap">{{ case.date_reported|date:"Y-m-d H:i" }}</td>
+              <td>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'case_detail' case.pk %}" title="View" aria-label="View">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'case_update' case.pk %}" title="Edit" aria-label="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-muted">No cases for this crime.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

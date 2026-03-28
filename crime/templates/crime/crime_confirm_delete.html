@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+
+{% block title %}Delete crime{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h1 class="h4">Delete crime</h1>
+    <p class="mb-3">Are you sure you want to delete <strong>{{ crime.crime_name }}</strong>?</p>
+    <form method="post">
+      {% csrf_token %}
+      <a class="btn btn-outline-secondary" href="{% url 'crime_detail' crime.pk %}">Cancel</a>
+      <button type="submit" class="btn btn-danger" title="Delete crime" aria-label="Delete crime">
+        <i class="bi bi-trash"></i> Delete
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

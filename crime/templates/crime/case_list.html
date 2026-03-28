@@ -1,0 +1,72 @@
+{% extends "core/base.html" %}
+
+{% block title %}Cases{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h1 class="h3 mb-0">Cases</h1>
+  {% if user.is_staff %}
+    <a class="btn btn-primary" href="{% url 'case_create' %}">New case</a>
+  {% endif %}
+</div>
+
+<form class="row g-2 align-items-center mb-3" method="get">
+  <div class="col-12 col-md-6">
+    <input
+      type="search"
+      name="q"
+      value="{{ q|default:'' }}"
+      class="form-control"
+      placeholder="Search case #, title, crime, or creator..."
+    >
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" type="submit">Search</button>
+  </div>
+  {% if q %}
+    <div class="col-auto">
+      <a class="btn btn-outline-secondary" href="{% url 'case_list' %}">Clear</a>
+    </div>
+  {% endif %}
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>Case #</th>
+          <th>Title</th>
+          <th>Crime</th>
+          <th>Created by</th>
+          <th>Status</th>
+          <th>Reported</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for case in cases %}
+          <tr>
+            <td class="text-nowrap">{{ case.case_number|default:"—" }}</td>
+            <td>{{ case.case_title }}</td>
+            <td>{{ case.crime.crime_name }}</td>
+            <td class="text-nowrap">{{ case.created_by.username|default:"—" }}</td>
+            <td><span class="badge text-bg-secondary">{{ case.get_status_display }}</span></td>
+            <td class="text-nowrap">{{ case.date_reported|date:"Y-m-d H:i" }}</td>
+            <td>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'case_detail' case.pk %}" title="View" aria-label="View">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'case_update' case.pk %}" title="Edit" aria-label="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-muted">No cases found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
